@@ -53,8 +53,14 @@ Every model writes `results/predictions/<model>_<split>.csv` with columns:
 - `results/`      predictions/, metrics/, figures/
 - `app/`          streamlit_app.py
 
-## Scope (2-week plan)
-In scope: majority, TF-IDF + LR, SBERT + LR, DeBERTa NLI zero-shot and fine-tuned,
-challenge set (~50 claims x 2 variants), robustness metrics, grouped bootstrap,
-error analysis, simple Streamlit demo.
-Out of scope: augmentation experiment, PDF retrieval mode.
+## Scope (full proposal, implemented step by step)
+Core: majority baseline, TF-IDF + LR, SBERT + LR (all-mpnet-base-v2 and the biomedical
+S-PubMedBert-MS-MARCO), DeBERTa NLI zero-shot and fine-tuned (3 seeds).
+Robustness: challenge set of ~100 dev claims x up to 2 variants (paraphrase, negation,
+numeric, scope), second annotator on a subset with Cohen's kappa, robustness metrics,
+grouped bootstrap CIs, error analysis.
+Augmentation: same transformer trained on original / + reviewed paraphrases /
++ reviewed semantic edits, with equal training budgets, training claims only.
+Delivery: Streamlit demo, then exploratory PDF mode (PyMuPDF, BM25 / embedding
+retrieval, Recall@k) evaluated separately from SciFact.
+Order: finish the core comparison first, then robustness, augmentation, demo, PDF mode.
