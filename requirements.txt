@@ -1,0 +1,36 @@
+# Core data handling
+pandas>=2.1
+numpy>=1.26
+scipy>=1.11
+
+# Classical machine learning (TF-IDF, logistic regression, metrics, splits)
+scikit-learn>=1.4
+
+# Deep learning + pretrained models
+torch>=2.2
+transformers>=4.44
+accelerate>=0.33
+datasets>=2.20
+sentence-transformers>=3.0
+sentencepiece>=0.2      # needed by the DeBERTa-v3 tokenizer
+protobuf>=4.25          # needed by some tokenizers
+
+# Text utilities (used later: PDF mode is optional)
+pysbd>=0.3
+rank-bm25>=0.2
+pymupdf>=1.24
+
+# Plots
+matplotlib>=3.8
+seaborn>=0.13
+
+# Notebooks inside VS Code
+jupyter
+ipykernel
+
+# Demo
+streamlit>=1.36
+
+# Config files
+pyyaml>=6.0
+tqdm>=4.66

@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Data and models (too large for git; re-download instead)
+data/raw/
+*.tar.gz
+models/
+checkpoints/
+*.safetensors
+*.bin
+*.npy
+
+# Editors / OS
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
