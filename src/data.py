@@ -246,6 +246,12 @@ def main():
     train, val = split_train_val(train_full)
     dev["split"] = "dev"
 
+    # Flag dev pairs whose document also appears in official train (train_full).
+    # Useful later to compare dev scores on seen vs. unseen abstracts.
+    dev["doc_in_train"] = dev["doc_id"].isin(set(train_full["doc_id"]))
+    print("\ndev pairs with doc_in_train:")
+    print(dev["doc_in_train"].value_counts().to_string())
+
     print("\n=== splits ===")
     for name, df in [("train", train), ("val", val), ("dev", dev)]:
         print_split_summary(name, df)
