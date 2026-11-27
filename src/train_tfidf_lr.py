@@ -49,6 +49,30 @@ def train_logreg(X, y, C, lr_cfg):
     return clf
 
 
+def run_c_search(X_train, y_train, X_val, y_val, lr_cfg):
+    """
+    Train one model per C in the grid on train and score macro-F1 on val.
+    Returns (search table with a "selected" column, best C, best model).
+    On a tie, idxmax keeps the first C (= smaller C, simpler model).
+    """
+    rows = []
+    models = {}
+    for C in lr_cfg["C_grid"]:
+        clf = train_logreg(X_train, y_train, C, lr_cfg)
+        val_f1 = f1_score(y_val, clf.predict(X_val), labels=LABELS,
+                          average="macro", zero_division=0)
+        rows.append({"C": C, "val_macro_f1": val_f1})
+        models[C] = clf
+
+    search = pd.DataFrame(rows)
+    best_C = search.loc[search["val_macro_f1"].idxmax(), "C"]
+    search["selected"] = search["C"] == best_C
+    print("\nC search (val macro-F1):")
+    print(search.to_string(index=False, float_format=lambda x: f"{x:.4g}"))
+    print(f"best C: {best_C}")
+    return search, best_C, models[best_C]
+
+
 def make_predictions(clf, X, df):
     """Return a DataFrame in the shared predictions format."""
     proba = clf.predict_proba(X)   # columns follow clf.classes_ (alphabetical order)
@@ -82,23 +106,8 @@ def main():
         config["tfidf"], train, [val, dev]
     )
 
-    # 2) C search: train on train, score on val.
-    rows = []
-    models = {}
-    for C in lr_cfg["C_grid"]:
-        clf = train_logreg(X_train, train["label"], C, lr_cfg)
-        val_f1 = f1_score(val["label"], clf.predict(X_val), labels=LABELS,
-                          average="macro", zero_division=0)
-        rows.append({"C": C, "val_macro_f1": val_f1})
-        models[C] = clf
-
-    # 3) Best C on val. On a tie, idxmax keeps the first (= smaller C, simpler model).
-    search = pd.DataFrame(rows)
-    best_C = search.loc[search["val_macro_f1"].idxmax(), "C"]
-    search["selected"] = search["C"] == best_C
-    print("\nC search (val macro-F1):")
-    print(search.to_string(index=False, float_format=lambda x: f"{x:.4g}"))
-    print(f"best C: {best_C}")
+    # 2) + 3) C search: train on train, score on val, keep the best C.
+    search, best_C, best = run_c_search(X_train, train["label"], X_val, val["label"], lr_cfg)
 
     os.makedirs(METRICS_DIR, exist_ok=True)
     search_path = os.path.join(METRICS_DIR, f"{name}_c_search.csv")
@@ -106,7 +115,6 @@ def main():
     print(f"saved {search_path}")
 
     # 4) Predictions with the best model.
-    best = models[best_C]
     os.makedirs(PRED_DIR, exist_ok=True)
     for split_name, X, df in [("val", X_val, val), ("dev", X_dev, dev)]:
         out_path = os.path.join(PRED_DIR, f"{name}_{split_name}.csv")
