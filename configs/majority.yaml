@@ -1,0 +1,5 @@
+# Majority-class baseline (src/train_majority.py)
+model_name: majority
+strategy: most_frequent          # sklearn DummyClassifier strategy
+labels: [SUPPORT, NEI, CONTRADICT]   # label order used everywhere
+train_file: data/processed/pairs_train.csv
