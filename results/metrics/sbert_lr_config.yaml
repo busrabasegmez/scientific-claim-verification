@@ -1,0 +1,26 @@
+# Frozen sentence embeddings + logistic regression (src/train_sbert_lr.py)
+labels: [SUPPORT, NEI, CONTRADICT]   # label order used everywhere
+
+data:
+  train_file: data/processed/pairs_train.csv
+  val_file: data/processed/pairs_val.csv
+  dev_file: data/processed/pairs_dev.csv
+
+embedding_models:          # short_name is used in file names: sbert_<short_name>_val.csv
+  - name: sentence-transformers/all-mpnet-base-v2
+    short_name: mpnet
+  - name: pritamdeka/S-PubMedBert-MS-MARCO
+    short_name: pubmedbert
+
+encode:                    # SentenceTransformer.encode settings (model stays frozen)
+  batch_size: 32
+  normalize_embeddings: true   # unit length -> sum(u * v) = cosine similarity
+  device: mps                  # falls back to cpu if MPS is not available
+
+cache_dir: models/embeddings   # cached vectors (.npy); models/ is not in git
+
+logreg:                    # same settings as tfidf_lr.yaml
+  C_grid: [0.01, 0.1, 1, 10, 100]   # chosen by val macro-F1 only
+  class_weight: balanced
+  max_iter: 5000
+  random_state: 42

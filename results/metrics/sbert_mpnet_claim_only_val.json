@@ -1,0 +1,49 @@
+{
+  "n": 185,
+  "labels": [
+    "SUPPORT",
+    "NEI",
+    "CONTRADICT"
+  ],
+  "accuracy": 0.41621621621621624,
+  "macro_f1": 0.41720894183062596,
+  "per_class": {
+    "SUPPORT": {
+      "precision": 0.5102040816326531,
+      "recall": 0.33783783783783783,
+      "f1": 0.4065040650406504,
+      "support": 74
+    },
+    "NEI": {
+      "precision": 0.4307692307692308,
+      "recall": 0.3888888888888889,
+      "f1": 0.40875912408759124,
+      "support": 72
+    },
+    "CONTRADICT": {
+      "precision": 0.3380281690140845,
+      "recall": 0.6153846153846154,
+      "f1": 0.43636363636363634,
+      "support": 39
+    }
+  },
+  "confusion_matrix": [
+    [
+      25,
+      27,
+      22
+    ],
+    [
+      19,
+      28,
+      25
+    ],
+    [
+      5,
+      10,
+      24
+    ]
+  ],
+  "name": "sbert_mpnet_claim_only_val",
+  "predictions_file": "results/predictions/sbert_mpnet_claim_only_val.csv"
+}

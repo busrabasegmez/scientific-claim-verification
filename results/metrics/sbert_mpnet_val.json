@@ -1,0 +1,49 @@
+{
+  "n": 185,
+  "labels": [
+    "SUPPORT",
+    "NEI",
+    "CONTRADICT"
+  ],
+  "accuracy": 0.5459459459459459,
+  "macro_f1": 0.5080436835936166,
+  "per_class": {
+    "SUPPORT": {
+      "precision": 0.582089552238806,
+      "recall": 0.527027027027027,
+      "f1": 0.5531914893617021,
+      "support": 74
+    },
+    "NEI": {
+      "precision": 0.5813953488372093,
+      "recall": 0.6944444444444444,
+      "f1": 0.6329113924050633,
+      "support": 72
+    },
+    "CONTRADICT": {
+      "precision": 0.375,
+      "recall": 0.3076923076923077,
+      "f1": 0.3380281690140845,
+      "support": 39
+    }
+  },
+  "confusion_matrix": [
+    [
+      39,
+      19,
+      16
+    ],
+    [
+      18,
+      50,
+      4
+    ],
+    [
+      10,
+      17,
+      12
+    ]
+  ],
+  "name": "sbert_mpnet_val",
+  "predictions_file": "results/predictions/sbert_mpnet_val.csv"
+}

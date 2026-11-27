@@ -1,0 +1,7 @@
+model,split,max_seq_length,pct_evidence_truncated
+mpnet,train,384,35.1
+mpnet,val,384,32.5
+mpnet,dev,384,33.7
+pubmedbert,train,350,30.6
+pubmedbert,val,350,28.9
+pubmedbert,dev,350,28.3
