@@ -1,43 +1,43 @@
-audit_no,pair_id,split,claim,decision,note
-1,60_13901073,train,ART has no effect on the infectiveness of HIV-positive people.,,
-2,61_13901073,train,ART substantially reduces infectiveness of HIV-positive people.,,
-3,88_22406695,train,Adult tissue-resident macrophages possess a self-renewing capacity.,,
-4,241_10608822,train,Cellular clocks are associated with mitosis timing in NIH 3T3 cells.,,
-5,242_10608822,train,Cellular clocks are not predictive of mitosis timing in NIH 3T3 cells.,,
-6,263_14853989,train,Citrullinated proteins externalized in neutrophil extracellular traps act indirectly to disrupt the inflammatory cycle.,,
-7,267_31554917,train,Cognitive behavioral therapy is an ineffective treatment for insomnia,,
-8,530_87610599,train,"Human embryonic stem cells give rise to cell types from the outer embryonic germ layer, but not the other two layers.",,
-9,668_6493422,train,Klf4 is important for proper myeloid cell differentiation.,,
-10,669_6493422,train,Klf4 is not required for proper myeloid cell differentiation.,,
-11,726_7521113,train,Ly6C hi monocytes have a higher inflammatory capacity than Ly6C lo monocytes.,,
-12,963_29828242,train,Pre-mRNAs associated with spliceosomal components are less stable than unassociated splicing substrates.,,
-13,964_29828242,train,Pre-mRNAs associated with spliceosomal components are more stable than unassociated splicing substrates.,,
-14,1040_16626264,train,Replacement of histone H2A with H2A.Z accelerates gene activation in yeasts by destabilizing +1 nucleosomes.,,
-15,1128_9283422,train,T cell receptor /CD3 microdomains are required to induce the immunologic synapse.,,
-16,1239_21387297,train,The myocardial cell lineage originally develops from cardiac progenitors of exclusively endodermal origin.,,
-17,1393_2000038,train,miRNAs enforce homeostasis by suppressing low-level ''leaky'' transcription.,,
-18,47_3512154,val,A strong bias in the phage genome locations where the spacers were derived has been observed in many CRISPR subtypes that confer the immunity to phage.,,
-19,245_8447873,val,Charcoal is an effective treatment for acute paraquat poisoning.,,
-20,246_8447873,val,Charcoal shows no benefit for acute paraquat poisoning.,,
-21,342_7873737,val,Diabetic patients with acute coronary syndrome experience decreased short-term and long-term risk for bleeding events.,,
-22,378_25007443,val,Energy balance requires hypothalamic glutamate neurotransmission.,,
-23,541_25007443,val,Hypothalamic glutamate neurotransmission is unrelated to energy balance.,,
-24,977_14075252,val,Pro-inflammatory cytokines are up regulated during tumor development.,,
-25,1334_13923140,val,Type 1 Diabetes is associated with subtle perturbations in T reg development.,,
-26,133_38485364,dev,"Assembly of invadopodia is triggered by focal generation of phosphatidylinositol-3,4-biphosphate and the activation of the nonreceptor tyrosine kinase Src.",,
-27,133_6969753,dev,"Assembly of invadopodia is triggered by focal generation of phosphatidylinositol-3,4-biphosphate and the activation of the nonreceptor tyrosine kinase Src.",,
-28,133_17934082,dev,"Assembly of invadopodia is triggered by focal generation of phosphatidylinositol-3,4-biphosphate and the activation of the nonreceptor tyrosine kinase Src.",,
-29,133_12640810,dev,"Assembly of invadopodia is triggered by focal generation of phosphatidylinositol-3,4-biphosphate and the activation of the nonreceptor tyrosine kinase Src.",,
-30,141_6955746,dev,Auditory entrainment is strengthened when people see congruent visual and auditory information.,,
-31,275_14819804,dev,Combining phosphatidylinositide 3-kinase and MEK 1/2 inhibitors is effective at treating KRAS mutant tumors.,,
-32,343_7873737,dev,Diabetic patients with acute coronary syndrome experience increased short-term and long-term risk for bleeding events.,,
-33,385_9767444,dev,Epigenetic modulating agents (EMAs) modulate antitumor immune response in a cancer model system.,,
-34,540_25007443,dev,Hypothalamic glutamate neurotransmission is crucial to energy balance.,,
-35,619_2565138,dev,Increased vessel density along with a reduction in fibrosis decreases the efficacy of chemotherapy treatments.,,
-36,641_31554917,dev,Insomnia can be effectively treated with cognitive behavioral therapy.,,
-37,728_7521113,dev,Ly6C hi monocytes have a lower inflammatory capacity than Ly6C lo monocytes.,,
-38,967_2119889,dev,Pretreatment with the Arp2/3 inhibitor CK-666 affects lamelliopodia formation.,,
-39,1041_16626264,dev,Replacement of histone H2A with H2A.Z slows gene activation in yeasts by stabilizing +1 nucleosomes.,,
-40,1132_9283422,dev,TCR/CD3 microdomains are a required to induce the immunologic synapse to activate T cells.,,
-41,1274_12428814,dev,The tip of the inner tube of the toxic type VI secretion system (T6SS) antibacterial effector in Escherichia coli (E. coli) carries toxic effector proteins.,,
-42,1274_27731651,dev,The tip of the inner tube of the toxic type VI secretion system (T6SS) antibacterial effector in Escherichia coli (E. coli) carries toxic effector proteins.,,
+audit_no,pair_id,split,claim,decision,draft_confidence,note
+1,60_13901073,train,ART has no effect on the infectiveness of HIV-positive people.,keep,high,Modelling study of population-level elimination; no sentence measures individual infectiveness under ART (effect is a model assumption).
+2,61_13901073,train,ART substantially reduces infectiveness of HIV-positive people.,keep,high,Twin of 1: same abstract does not measure individual infectiveness.
+3,88_22406695,train,Adult tissue-resident macrophages possess a self-renewing capacity.,keep,medium,"Sent 1: embryonic origin, not monocytes. Self-renewal is implied but never stated."
+4,241_10608822,train,Cellular clocks are associated with mitosis timing in NIH 3T3 cells.,drop,medium,"Sent 4 and 8 support: clock and cell cycle phase-lock, clock coordinates division timing. Caveat: says 'mouse fibroblasts', NIH 3T3 not named."
+5,242_10608822,train,Cellular clocks are not predictive of mitosis timing in NIH 3T3 cells.,drop,medium,Twin of 4: sent 4 and 8 refute 'not predictive' (phase locking couples clock to division timing).
+6,263_14853989,train,Citrullinated proteins externalized in neutrophil extracellular traps act indirectly to disrupt the inflammatory cycle.,keep,high,Review of NETs as autoantigen source; nothing on citrullinated proteins or disrupting the inflammatory cycle.
+7,267_31554917,train,Cognitive behavioral therapy is an ineffective treatment for insomnia,keep,high,"Review of circadian sleep disorders; CBT never mentioned (interventions: sleep hygiene, light, melatonin)."
+8,530_87610599,train,"Human embryonic stem cells give rise to cell types from the outer embryonic germ layer, but not the other two layers.",drop,medium,"Sent 3 refutes: EB and teratoma formation 'demonstrated the pluripotency' (= all three germ layers), not only the outer layer."
+9,668_6493422,train,Klf4 is important for proper myeloid cell differentiation.,keep,high,"Entity mismatch: abstract is about KLF2 and myeloid activation, claim is about Klf4 and differentiation."
+10,669_6493422,train,Klf4 is not required for proper myeloid cell differentiation.,keep,high,Twin of 9: KLF2 not Klf4; activation not differentiation.
+11,726_7521113,train,Ly6C hi monocytes have a higher inflammatory capacity than Ly6C lo monocytes.,keep,high,Fate-mapping of monocyte origins (sent 5); inflammatory capacity of Ly6C hi vs lo not compared.
+12,963_29828242,train,Pre-mRNAs associated with spliceosomal components are less stable than unassociated splicing substrates.,keep,high,Methods paper on in vitro splicing assays; no stability result.
+13,964_29828242,train,Pre-mRNAs associated with spliceosomal components are more stable than unassociated splicing substrates.,keep,high,"Twin of 12: methods paper, no stability result."
+14,1040_16626264,train,Replacement of histone H2A with H2A.Z accelerates gene activation in yeasts by destabilizing +1 nucleosomes.,drop,medium,"Sent 6-8 support: Htz1 promotes full activation and is easily lost from promoter nucleosomes, exposing DNA. Caveat: '+1 nucleosome' and 'accelerates' not stated exactly."
+15,1128_9283422,train,T cell receptor /CD3 microdomains are required to induce the immunologic synapse.,keep,medium,About where TCR signaling is sustained/terminated; does not test whether microclusters are required to induce the synapse (sent 1 only says cSMAC forms from microclusters).
+16,1239_21387297,train,The myocardial cell lineage originally develops from cardiac progenitors of exclusively endodermal origin.,keep,high,Review of making cardiomyocytes in vitro; nothing on developmental (endodermal) origin.
+17,1393_2000038,train,miRNAs enforce homeostasis by suppressing low-level ''leaky'' transcription.,drop,low,"Low confidence, dropped to be safe. Sent 3: miRNAs set a threshold below which protein production is repressed. Close to 'suppress low-level expression', but this is post-transcriptional and 'homeostasis' is not mentioned."
+18,47_3512154,val,A strong bias in the phage genome locations where the spacers were derived has been observed in many CRISPR subtypes that confer the immunity to phage.,keep,medium,"E. coli only (one subtype); about self vs foreign DNA (Chi sites), not location bias within phage genomes across many subtypes."
+19,245_8447873,val,Charcoal is an effective treatment for acute paraquat poisoning.,keep,high,"Abstract is about gastric lavage in organophosphorus poisoning; no charcoal, no paraquat."
+20,246_8447873,val,Charcoal shows no benefit for acute paraquat poisoning.,keep,high,Twin of 19: different treatment and poison.
+21,342_7873737,val,Diabetic patients with acute coronary syndrome experience decreased short-term and long-term risk for bleeding events.,keep,high,"Outcome mismatch: abstract reports mortality with GP IIb/IIIa inhibitors, no bleeding outcomes."
+22,378_25007443,val,Energy balance requires hypothalamic glutamate neurotransmission.,keep,high,VMH-to-POMC excitatory circuit regulated by fasting; 'requires' and glutamate not tested.
+23,541_25007443,val,Hypothalamic glutamate neurotransmission is unrelated to energy balance.,keep,high,Twin of 22: no test of necessity or relation to energy balance.
+24,977_14075252,val,Pro-inflammatory cytokines are up regulated during tumor development.,keep,high,About platelets and thrombocytosis in tumors; cytokines not mentioned.
+25,1334_13923140,val,Type 1 Diabetes is associated with subtle perturbations in T reg development.,keep,medium,"Mouse Idd3/IL-2 and reduced Treg function; type 1 diabetes not named, and function is not development."
+26,133_38485364,dev,"Assembly of invadopodia is triggered by focal generation of phosphatidylinositol-3,4-biphosphate and the activation of the nonreceptor tyrosine kinase Src.",keep,high,"Tks5/Fish required for podosomes; PI(3,4)P2 not mentioned and no trigger shown (sent 6 is Tks5+Src coexpression)."
+27,133_6969753,dev,"Assembly of invadopodia is triggered by focal generation of phosphatidylinositol-3,4-biphosphate and the activation of the nonreceptor tyrosine kinase Src.",keep,high,"Cortactin and MT1-MMP stages of invadopodia; no PI(3,4)P2 or Src."
+28,133_17934082,dev,"Assembly of invadopodia is triggered by focal generation of phosphatidylinositol-3,4-biphosphate and the activation of the nonreceptor tyrosine kinase Src.",keep,medium,"Review that promises to summarize lipid roles; states no finding about PI(3,4)P2 or Src triggering assembly."
+29,133_12640810,dev,"Assembly of invadopodia is triggered by focal generation of phosphatidylinositol-3,4-biphosphate and the activation of the nonreceptor tyrosine kinase Src.",keep,high,"Cortactin phosphorylation as switch; no PI(3,4)P2 or Src."
+30,141_6955746,dev,Auditory entrainment is strengthened when people see congruent visual and auditory information.,drop,low,"Low confidence, dropped to be safe. Sent 2-4: auditory cortex tracks both auditory and visual dynamics ('synergistic coordination'). No congruent vs incongruent comparison, so 'strengthened' is not shown directly."
+31,275_14819804,dev,Combining phosphatidylinositide 3-kinase and MEK 1/2 inhibitors is effective at treating KRAS mutant tumors.,keep,high,Single PI3K inhibitor PX-866; Ras predicts resistance. No MEK combination tested (sent 5 only suggests future combinations).
+32,343_7873737,dev,Diabetic patients with acute coronary syndrome experience increased short-term and long-term risk for bleeding events.,keep,high,Twin of 21: no bleeding outcomes.
+33,385_9767444,dev,Epigenetic modulating agents (EMAs) modulate antitumor immune response in a cancer model system.,drop,high,"Sent 2, 4 and 6 support: DNMTi/HDACi (epigenetic agents) reduce immunosuppression and raise CD8 T and NK cells in a mouse ovarian cancer model."
+34,540_25007443,dev,Hypothalamic glutamate neurotransmission is crucial to energy balance.,keep,high,Twin of 22: necessity for energy balance not tested.
+35,619_2565138,dev,Increased vessel density along with a reduction in fibrosis decreases the efficacy of chemotherapy treatments.,drop,medium,"Sent 4, 6 and 7 refute: depleting HA re-expands vessels, increases drug delivery and improves gemcitabine response. Caveat: HA depletion, not 'fibrosis' exactly."
+36,641_31554917,dev,Insomnia can be effectively treated with cognitive behavioral therapy.,keep,high,Twin of 7: CBT never mentioned.
+37,728_7521113,dev,Ly6C hi monocytes have a lower inflammatory capacity than Ly6C lo monocytes.,keep,high,Twin of 11: inflammatory capacity not compared.
+38,967_2119889,dev,Pretreatment with the Arp2/3 inhibitor CK-666 affects lamelliopodia formation.,keep,medium,Inhibitors are CK-0944636 and CK-0993548; effects on comet tails and podosomes. CK-666 and lamellipodia not mentioned.
+39,1041_16626264,dev,Replacement of histone H2A with H2A.Z slows gene activation in yeasts by stabilizing +1 nucleosomes.,drop,medium,Twin of 14: sent 6-8 refute 'slows by stabilizing' (Htz1 promotes activation via susceptibility to loss).
+40,1132_9283422,dev,TCR/CD3 microdomains are a required to induce the immunologic synapse to activate T cells.,keep,medium,Twin of 15: requirement for synapse induction not tested.
+41,1274_12428814,dev,The tip of the inner tube of the toxic type VI secretion system (T6SS) antibacterial effector in Escherichia coli (E. coli) carries toxic effector proteins.,keep,medium,"Pseudomonas aeruginosa, not E. coli; effector bound to the inner surface of Hcp ring (sent 3), not shown at the tube tip."
+42,1274_27731651,dev,The tip of the inner tube of the toxic type VI secretion system (T6SS) antibacterial effector in Escherichia coli (E. coli) carries toxic effector proteins.,keep,medium,"Review: effectors are propelled out with spike and tube (sent 1), but tip carrying effectors and E. coli are not stated."

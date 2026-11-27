@@ -8,6 +8,8 @@ Output : data/processed/pairs_train_full.csv  (all official train pairs, with gr
          data/processed/pairs_dev.csv         (official dev = FINAL TEST SET)
 
 One row = one (claim, document) pair with a label: SUPPORT, CONTRADICT or NEI.
+After the split, pairs marked "drop" in data/audit/nei_audit.csv are removed from
+train, val and dev (pairs_train_full.csv is not filtered).
 Claims that share a cited document are put in the same group (group_id), and the
 train/validation split keeps whole groups together, so no document is in both.
 
@@ -23,6 +25,7 @@ from sklearn.model_selection import StratifiedGroupKFold
 
 RAW_DIR = "data/raw"
 OUT_DIR = "data/processed"
+AUDIT_PATH = "data/audit/nei_audit.csv"
 
 SPLIT_SEED = 42      # random_state for StratifiedGroupKFold
 N_SPLITS = 5         # 5 folds -> fold 0 (~20%) becomes validation
@@ -226,6 +229,36 @@ def check_no_leakage(train, val, dev):
           f"(out of {dev['doc_id'].nunique()} dev doc_ids); reported only, not removed")
 
 
+# ---------------------------------------------------------------------------
+# NEI audit: drop cited_unannotated pairs that the manual audit rejected
+# ---------------------------------------------------------------------------
+
+def apply_nei_audit(splits, audit_path):
+    """
+    Remove pairs marked decision == "drop" in the NEI audit sheet.
+    splits: dict name -> DataFrame (train, val, dev). Returns a new dict.
+    Runs AFTER the train/val split, so the split itself does not change.
+    """
+    # keep_default_na=False: read empty cells as "" instead of NaN.
+    audit = pd.read_csv(audit_path, keep_default_na=False)
+
+    # Every audited pair must exist in the data (train, val or dev).
+    all_ids = set().union(*(set(df["pair_id"]) for df in splits.values()))
+    missing = set(audit["pair_id"]) - all_ids
+    assert not missing, f"audit pair_ids not found in the data: {sorted(missing)}"
+
+    drop_ids = set(audit.loc[audit["decision"] == "drop", "pair_id"])
+    print(f"\n=== NEI audit ({audit_path}) ===")
+    print(f"audited pairs: {len(audit)}, marked drop: {len(drop_ids)}")
+
+    cleaned = {}
+    for name, df in splits.items():
+        keep = ~df["pair_id"].isin(drop_ids)
+        print(f"{name:6s} removed: {(~keep).sum()}  pairs: {len(df)} -> {keep.sum()}")
+        cleaned[name] = df[keep].copy()
+    return cleaned
+
+
 def main():
     corpus = load_corpus(os.path.join(RAW_DIR, "corpus.jsonl"))
     os.makedirs(OUT_DIR, exist_ok=True)
@@ -245,6 +278,11 @@ def main():
     # 3) Grouped, stratified train / val split of train_full.
     train, val = split_train_val(train_full)
     dev["split"] = "dev"
+
+    # 3b) Apply the NEI audit (after the split, so the split does not move).
+    #     train_full is NOT filtered: pairs_train_full.csv stays as built.
+    cleaned = apply_nei_audit({"train": train, "val": val, "dev": dev}, AUDIT_PATH)
+    train, val, dev = cleaned["train"], cleaned["val"], cleaned["dev"]
 
     # Flag dev pairs whose document also appears in official train (train_full).
     # Useful later to compare dev scores on seen vs. unseen abstracts.
