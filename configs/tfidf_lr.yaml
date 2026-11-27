@@ -1,0 +1,21 @@
+# TF-IDF + logistic regression (src/train_tfidf_lr.py)
+model_name: tfidf_lr
+labels: [SUPPORT, NEI, CONTRADICT]   # label order used everywhere
+
+data:
+  train_file: data/processed/pairs_train.csv
+  val_file: data/processed/pairs_val.csv
+  dev_file: data/processed/pairs_dev.csv
+
+tfidf:                     # sklearn TfidfVectorizer, fitted on train texts only
+  ngram_range: [1, 2]      # unigrams + bigrams
+  lowercase: true
+  stop_words: null         # keep "not", "no", ...
+  min_df: 2                # term must appear in at least 2 train texts
+  sublinear_tf: true       # use 1 + log(tf)
+
+logreg:                    # sklearn LogisticRegression
+  C_grid: [0.01, 0.1, 1, 10, 100]   # chosen by val macro-F1 only
+  class_weight: balanced
+  max_iter: 5000
+  random_state: 42
