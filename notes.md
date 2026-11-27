@@ -47,3 +47,52 @@ For the challenge set this means negation and direction edits must be checked in
 are actually refuted), and paraphrases should replace these trigger words, so that a model scoring
 well by claim wording alone is exposed. Caveat: one val split of 185 pairs, so differences of a
 few points are within noise.
+
+## Finding 2: Frozen embeddings help NEI, hurt CONTRADICT, and barely use the evidence
+
+Frozen sentence embeddings (normalized), same pair recipe [u, v, |u−v|, u·v] and same logistic
+regression / C grid as TF-IDF. mpnet = `sentence-transformers/all-mpnet-base-v2`,
+pubmedbert = `pritamdeka/S-PubMedBert-MS-MARCO`.
+
+**Val comparison** (`results/metrics/<model>_val.json`; chosen C from `<model>_c_search.csv`)
+
+| model | C | macro-F1 | F1 SUPPORT | F1 NEI | F1 CONTRADICT |
+|---|---|---|---|---|---|
+| majority | – | 0.190 | 0.571 | 0.000 | 0.000 |
+| tfidf_lr | 1 | 0.465 | 0.468 | 0.457 | 0.472 |
+| tfidf_claim_only | 100 | 0.424 | 0.512 | 0.409 | 0.351 |
+| sbert_mpnet | 1 | 0.508 | 0.553 | 0.633 | 0.338 |
+| sbert_mpnet_claim_only | 0.1 | 0.417 | 0.407 | 0.409 | 0.436 |
+| sbert_pubmedbert | 1 | 0.509 | 0.446 | 0.620 | 0.462 |
+| sbert_pubmedbert_claim_only | 1 | 0.521 | 0.471 | 0.552 | 0.540 |
+
+**Evidence gain = full minus claim-only macro-F1** (same files)
+
+| representation | full | claim-only | gain |
+|---|---|---|---|
+| TF-IDF | 0.465 | 0.424 | +0.041 |
+| mpnet | 0.508 | 0.417 | +0.091 |
+| PubMedBERT | 0.509 | 0.521 | −0.012 |
+
+**Unique abstracts longer than the model's max_seq_length (truncated)**
+(`results/metrics/sbert_truncation.csv`)
+
+| model | max_seq_length | train | val | dev |
+|---|---|---|---|---|
+| mpnet | 384 | 35.1% | 32.5% | 33.7% |
+| pubmedbert | 350 | 30.6% | 28.9% | 28.3% |
+
+**Interpretation.** Both embedding models gain mainly on NEI (F1 0.633 / 0.620 vs 0.457 for
+TF-IDF), which fits embeddings capturing topical closeness between claim and abstract: an
+off-topic or loosely related abstract is easier to spot. CONTRADICT gets worse with mpnet
+(0.338 vs 0.472 for TF-IDF): a refuting abstract is usually on the same topic as the claim, so
+the vectors look as similar as for SUPPORT, and the direction words that TF-IDF latched onto are
+diluted when the claim is pooled into one vector. PubMedBERT claim-only matches or beats the full
+model (0.521 vs 0.509), consistent with the claim-wording artifact from Finding 1 and with
+overfitting risk: 3,072 dense features for 729 training pairs, against 768 for claim-only. All
+of these are bi-encoders, which embed claim and abstract separately and only compare the two
+pooled vectors, so they cannot check which sentence says what; a cross-encoder (the DeBERTa NLI
+models next) reads claim and abstract together with attention between them and should use the
+evidence better, though about a third of abstracts are also truncated here. Val has only 185
+pairs, so gaps of about 0.01–0.04 (e.g. mpnet vs PubMedBERT, PubMedBERT full vs claim-only) are
+not reliable yet; they need the grouped bootstrap CIs planned for the robustness stage.
