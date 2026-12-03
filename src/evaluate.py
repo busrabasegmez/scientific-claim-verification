@@ -32,8 +32,7 @@ from sklearn.metrics import (
 )
 
 LABELS = ["SUPPORT", "NEI", "CONTRADICT"]
-METRICS_DIR = "results/metrics"
-FIGURES_DIR = "results/figures"
+METRICS_DIR = "results/metrics"   # default; evaluate_file can write elsewhere via results_dir
 
 
 def compute_metrics(gold, pred):
@@ -89,8 +88,11 @@ def save_confusion_matrix(name, cm, out_path):
     plt.close(fig)
 
 
-def evaluate_file(path):
-    """Evaluate one predictions CSV, save JSON + figure, print a table. Returns the metrics dict."""
+def evaluate_file(path, results_dir="results"):
+    """
+    Evaluate one predictions CSV, save JSON + figure under results_dir, print a table.
+    Returns the metrics dict.
+    """
     name = os.path.splitext(os.path.basename(path))[0]
     df = pd.read_csv(path, keep_default_na=False)
 
@@ -106,16 +108,35 @@ def evaluate_file(path):
     m["predictions_file"] = path
     print_metrics(name, m)
 
-    os.makedirs(METRICS_DIR, exist_ok=True)
-    os.makedirs(FIGURES_DIR, exist_ok=True)
-    json_path = os.path.join(METRICS_DIR, f"{name}.json")
-    fig_path = os.path.join(FIGURES_DIR, f"{name}_cm.png")
+    metrics_dir = os.path.join(results_dir, "metrics")
+    figures_dir = os.path.join(results_dir, "figures")
+    os.makedirs(metrics_dir, exist_ok=True)
+    os.makedirs(figures_dir, exist_ok=True)
+    json_path = os.path.join(metrics_dir, f"{name}.json")
+    fig_path = os.path.join(figures_dir, f"{name}_cm.png")
     with open(json_path, "w") as f:
         json.dump(m, f, indent=2)
     save_confusion_matrix(name, m["confusion_matrix"], fig_path)
     print(f"\nsaved {json_path}")
     print(f"saved {fig_path}")
     return m
+
+
+def comparison_table(names, metrics_dir=METRICS_DIR):
+    """Read <name>_val.json for each name and return one table (macro-F1 + per-class F1)."""
+    rows = []
+    for name in names:
+        path = os.path.join(metrics_dir, f"{name}_val.json")
+        if not os.path.exists(path):
+            print(f"(missing {path}, skipped)")
+            continue
+        with open(path) as f:
+            m = json.load(f)
+        row = {"model": name, "macro_f1": m["macro_f1"]}
+        for label in LABELS:
+            row[f"f1_{label}"] = m["per_class"][label]["f1"]
+        rows.append(row)
+    return pd.DataFrame(rows)
 
 
 if __name__ == "__main__":

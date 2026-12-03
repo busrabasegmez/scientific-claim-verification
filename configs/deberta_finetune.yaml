@@ -1,0 +1,39 @@
+# DeBERTa NLI cross-encoder, fine-tuned on SciFact train
+# (src/train_transformer.py --mode fine_tune --config configs/deberta_finetune.yaml --seed 1)
+model_name: deberta_ft                    # file names: deberta_ft_seed1_val.csv, ...
+hf_model: MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli   # start from the NLI model
+labels: [SUPPORT, NEI, CONTRADICT]        # label order used everywhere
+
+# Keep the model's 3-way NLI head. Our labels are mapped to its label ids by NAME
+# (from model.config.id2label, lowercased), never by position.
+label_map:
+  entailment: SUPPORT
+  neutral: NEI
+  contradiction: CONTRADICT
+
+# "pair"      : premise = evidence, hypothesis = claim
+# "claim_only": premise = "" (empty), hypothesis = claim
+input: pair
+
+data:
+  train_file: data/processed/pairs_train.csv   # training
+  val_file: data/processed/pairs_val.csv       # best-epoch selection (internal validation)
+  dev_file: data/processed/pairs_dev.csv       # predictions saved, NOT scored
+
+tokenizer:
+  max_length: 512
+  truncation: only_first     # cut the abstract (first text), never the claim
+
+training:                    # Hugging Face TrainingArguments
+  learning_rate: 2.0e-5
+  num_train_epochs: 5
+  per_device_train_batch_size: 4
+  gradient_accumulation_steps: 4     # effective batch size 4 x 4 = 16
+  per_device_eval_batch_size: 16
+  warmup_ratio: 0.1          # transformers v5: passed as warmup_steps=0.1 (a float < 1 means a ratio)
+  weight_decay: 0.01
+  fp16: false                # DeBERTa-v3 can be unstable in fp16; may turn on later
+  metric_for_best_model: macro_f1    # on val, computed every epoch
+  save_total_limit: 1
+
+seeds: [1, 2, 3]             # one run per seed (--seed)

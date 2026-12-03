@@ -15,7 +15,6 @@ Run from the project root:
     python src/train_sbert_lr.py
 """
 
-import json
 import os
 import shutil
 
@@ -23,7 +22,7 @@ import pandas as pd
 import yaml
 
 from embeddings import embed_split, load_model, pair_features, report_long_texts
-from evaluate import LABELS, evaluate_file
+from evaluate import LABELS, comparison_table, evaluate_file
 from train_tfidf_lr import load_csv, make_predictions, run_c_search
 
 CONFIG_PATH = "configs/sbert_lr.yaml"
@@ -51,22 +50,6 @@ def search_predict_evaluate(name, X, splits, lr_cfg):
     # Val only. Dev predictions are saved but not scored.
     evaluate_file(os.path.join(PRED_DIR, f"{name}_val.csv"))
 
-
-def comparison_table(names):
-    """Read val metrics JSONs and return one table (macro-F1 + per-class F1)."""
-    rows = []
-    for name in names:
-        path = os.path.join(METRICS_DIR, f"{name}_val.json")
-        if not os.path.exists(path):
-            print(f"(missing {path}, skipped)")
-            continue
-        with open(path) as f:
-            m = json.load(f)
-        row = {"model": name, "macro_f1": m["macro_f1"]}
-        for label in LABELS:
-            row[f"f1_{label}"] = m["per_class"][label]["f1"]
-        rows.append(row)
-    return pd.DataFrame(rows)
 
 
 def main():
