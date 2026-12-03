@@ -1,0 +1,4 @@
+split,n_pairs,max_length,n_truncated,pct_truncated,median_tokens
+train,729,512,109,15.0,287
+val,185,512,34,18.4,281
+dev,335,512,39,11.6,284

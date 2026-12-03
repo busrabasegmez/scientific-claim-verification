@@ -1,0 +1,4 @@
+pair_id,claim,group_id,variant_type,gold,pred,p_sup,p_nei,p_ref
+9_44265107,32% of liver transplantation programs required patients to discontinue methadone treatment in 2001.,train_g0004,original,SUPPORT,NEI,0.07061812,0.8850172,0.044364654
+2_13734012,1 in 5 million in UK have abnormal PrP positivity.,train_g0001,original,CONTRADICT,NEI,0.2596595,0.6448638,0.09547676
+0_31715818,0-dimensional biomaterials lack inductive properties.,train_g0000,original,NEI,NEI,0.045364898,0.8866008,0.068034306

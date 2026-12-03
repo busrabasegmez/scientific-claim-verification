@@ -1,0 +1,30 @@
+# DeBERTa NLI cross-encoder, zero-shot (src/train_transformer.py --mode zero_shot)
+# No SciFact training: the model is used exactly as trained on MNLI/FEVER/ANLI.
+model_name: deberta_zeroshot             # used in file names: deberta_zeroshot_val.csv
+hf_model: MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli
+labels: [SUPPORT, NEI, CONTRADICT]       # label order used everywhere
+
+# NLI label name (from model.config.id2label, lowercased) -> our label.
+# Mapped by name, never by position.
+label_map:
+  entailment: SUPPORT
+  neutral: NEI
+  contradiction: CONTRADICT
+
+data:
+  train_file: data/processed/pairs_train.csv   # only used for the truncation count
+  val_file: data/processed/pairs_val.csv
+  dev_file: data/processed/pairs_dev.csv
+
+tokenizer:
+  max_length: 512
+  truncation: only_first     # input = (evidence, claim): cut the abstract, never the claim
+
+inference:
+  batch_size: 8
+  device: mps                # falls back to cpu if MPS is not available
+
+# Day-1 training examples, printed before the full run as a sanity check
+# (claim 9 SUPPORT, claim 2 CONTRADICT, claim 0 NEI with its cited doc).
+# Quoted: unquoted, YAML would read 9_44265107 as the number 944265107.
+sanity_pair_ids: ["9_44265107", "2_13734012", "0_31715818"]
