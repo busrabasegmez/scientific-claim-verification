@@ -141,7 +141,7 @@ claim 9 confirms "32% of all programs" but does not mention 2001; the rationale 
 reports "493 per million population" (`data/processed/pairs_train.csv`).
 
 **Interpretation.** Without seeing a single SciFact example, the zero-shot cross-encoder scores
-about 0.10 macro-F1 above every trained model (0.620 vs 0.521 for the best, PubMedBERT
+at least about 0.10 macro-F1 above every trained model (0.620 vs 0.521 for the best, PubMedBERT
 claim-only, and 0.509 for the best full-pair model). Because it was never trained on SciFact, it
 cannot have learned the claim-wording artifacts from Findings 1–2, so its score has to come from
 reading the claim against the evidence, which attention between the two texts makes possible. It
