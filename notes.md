@@ -96,3 +96,57 @@ models next) reads claim and abstract together with attention between them and s
 evidence better, though about a third of abstracts are also truncated here. Val has only 185
 pairs, so gaps of about 0.01–0.04 (e.g. mpnet vs PubMedBERT, PubMedBERT full vs claim-only) are
 not reliable yet; they need the grouped bootstrap CIs planned for the robustness stage.
+
+## Finding 3: A zero-shot NLI cross-encoder beats all trained baselines
+
+`MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli`, used as is (no SciFact training). Input is one
+sequence (premise = evidence, hypothesis = claim), max 512 tokens, only the abstract is truncated.
+NLI labels mapped by name: entailment → SUPPORT, neutral → NEI, contradiction → CONTRADICT;
+pred = argmax of the softmax.
+
+**Val comparison** (`results/metrics/<model>_val.json`)
+
+| model | macro-F1 | F1 SUPPORT | F1 NEI | F1 CONTRADICT |
+|---|---|---|---|---|
+| **deberta_zeroshot** | **0.620** | 0.676 | 0.650 | 0.535 |
+| sbert_pubmedbert_claim_only | 0.521 | 0.471 | 0.552 | 0.540 |
+| sbert_pubmedbert | 0.509 | 0.446 | 0.620 | 0.462 |
+| sbert_mpnet | 0.508 | 0.553 | 0.633 | 0.338 |
+| tfidf_lr | 0.465 | 0.468 | 0.457 | 0.472 |
+| tfidf_claim_only | 0.424 | 0.512 | 0.409 | 0.351 |
+| sbert_mpnet_claim_only | 0.417 | 0.407 | 0.409 | 0.436 |
+| majority | 0.190 | 0.571 | 0.000 | 0.000 |
+
+**CONTRADICT on val** (`results/metrics/deberta_zeroshot_val.json`): recall 0.487 (19 of 39);
+11 of the 39 CONTRADICT pairs are predicted NEI and 9 SUPPORT.
+
+**Pairs longer than 512 tokens (end of abstract cut off)** (`results/metrics/deberta_truncation.csv`)
+
+| split | pairs | truncated | % | median tokens |
+|---|---|---|---|---|
+| train | 729 | 109 | 15.0% | 287 |
+| val | 185 | 34 | 18.4% | 281 |
+| dev | 335 | 39 | 11.6% | 284 |
+
+**Sanity check on the day-1 examples** (`results/metrics/deberta_zeroshot_sanity.csv`)
+
+| pair | claim | gold | pred | p_sup | p_nei | p_ref |
+|---|---|---|---|---|---|---|
+| 9_44265107 | 32% of liver transplantation programs required patients to discontinue methadone treatment in 2001. | SUPPORT | NEI | 0.071 | 0.885 | 0.044 |
+| 2_13734012 | 1 in 5 million in UK have abnormal PrP positivity. | CONTRADICT | NEI | 0.260 | 0.645 | 0.095 |
+| 0_31715818 | 0-dimensional biomaterials lack inductive properties. | NEI | NEI | 0.045 | 0.887 | 0.068 |
+
+Neither miss is caused by truncation (the two pairs are 355 and 399 tokens). The rationale for
+claim 9 confirms "32% of all programs" but does not mention 2001; the rationale for claim 2
+reports "493 per million population" (`data/processed/pairs_train.csv`).
+
+**Interpretation.** Without seeing a single SciFact example, the zero-shot cross-encoder scores
+about 0.10 macro-F1 above every trained model (0.620 vs 0.521 for the best, PubMedBERT
+claim-only, and 0.509 for the best full-pair model). Because it was never trained on SciFact, it
+cannot have learned the claim-wording artifacts from Findings 1–2, so its score has to come from
+reading the claim against the evidence, which attention between the two texts makes possible. It
+is conservative and leans to NEI: 11 of 39 contradictions become NEI, and two of the three day-1
+examples fall to NEI on details a strict NLI reader will not bridge, the missing "2001" in the
+methadone abstract and the numeric mismatch in the prion example (493 per million vs a claimed
+1 in 5 million). This motivates numeric variants in the challenge set and fine-tuning on SciFact
+to calibrate the NEI boundary. Caveat as before: 185 val pairs, no confidence intervals yet.
