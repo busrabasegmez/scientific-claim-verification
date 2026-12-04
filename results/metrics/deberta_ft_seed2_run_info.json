@@ -1,0 +1,14 @@
+{
+  "model_name": "deberta_ft_seed2",
+  "seed": 2,
+  "smoke_test": false,
+  "best_epoch": 1.0,
+  "best_val_macro_f1": 0.777093342995942,
+  "best_checkpoint": "/content/drive/MyDrive/scifact_checkpoints/deberta_ft_seed2/checkpoint-46",
+  "train_minutes": 8.38,
+  "device": "cuda:0",
+  "gpu": "Tesla T4",
+  "python": "3.13.16",
+  "torch": "2.14.1+cu130",
+  "transformers": "5.24.0"
+}

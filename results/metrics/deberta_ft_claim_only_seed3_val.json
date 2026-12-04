@@ -1,0 +1,49 @@
+{
+  "n": 185,
+  "labels": [
+    "SUPPORT",
+    "NEI",
+    "CONTRADICT"
+  ],
+  "accuracy": 0.43243243243243246,
+  "macro_f1": 0.4175250353201845,
+  "per_class": {
+    "SUPPORT": {
+      "precision": 0.49382716049382713,
+      "recall": 0.5405405405405406,
+      "f1": 0.5161290322580645,
+      "support": 74
+    },
+    "NEI": {
+      "precision": 0.38571428571428573,
+      "recall": 0.375,
+      "f1": 0.38028169014084506,
+      "support": 72
+    },
+    "CONTRADICT": {
+      "precision": 0.38235294117647056,
+      "recall": 0.3333333333333333,
+      "f1": 0.3561643835616438,
+      "support": 39
+    }
+  },
+  "confusion_matrix": [
+    [
+      40,
+      29,
+      5
+    ],
+    [
+      29,
+      27,
+      16
+    ],
+    [
+      12,
+      14,
+      13
+    ]
+  ],
+  "name": "deberta_ft_claim_only_seed3_val",
+  "predictions_file": "results/predictions/deberta_ft_claim_only_seed3_val.csv"
+}
