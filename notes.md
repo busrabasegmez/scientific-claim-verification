@@ -150,3 +150,32 @@ examples fall to NEI on details a strict NLI reader will not bridge, the missing
 methadone abstract and the numeric mismatch in the prion example (493 per million vs a claimed
 1 in 5 million). This motivates numeric variants in the challenge set and fine-tuning on SciFact
 to calibrate the NEI boundary. Caveat as before: 185 val pairs, no confidence intervals yet.
+
+## Training note: gradient accumulation fix
+
+**Problem.** The first fine-tuning runs (commit `f308cc2`, "results v1": deberta_ft 0.779 ± 0.005,
+claim-only 0.415 ± 0.009 val macro-F1; `results/metrics/deberta_ft_seed_summary.csv`) logged an
+epoch-1 train loss of about 2.7 against a val loss of about 0.64 (`results/metrics/deberta_ft_seed*_train_log.csv`).
+Cause, in transformers 5.24: DeBERTa's `forward()` accepts `**kwargs`, so the Trainer assumes
+the model averages the loss over the whole gradient-accumulation window itself (via
+`num_items_in_batch`) and skips dividing by `gradient_accumulation_steps`. DeBERTa ignores that
+argument and returns the mean over its own micro-batch of 4 pairs, so the loss **and the
+gradient** were summed over the 4 micro-batches, i.e. 4x the mean over the 16 pairs.
+
+**Check** (run locally, not saved to `results/`): one optimizer step on the same 16 training
+pairs, dropout off. Batch 4 x GA 4 logged a loss of exactly 4.00x the true mean cross-entropy
+and a gradient norm of 71.5; batch 16 x GA 1 logged 1.00x and 17.9. This fits the logs:
+2.74 / 4 = 0.69, close to the epoch-1 val loss of 0.645 (seed 1).
+
+**Impact on v1.** Val loss, val macro-F1, best-epoch selection and predictions are computed
+correctly; only the `train_loss` column must be read divided by 4. Training itself was affected
+mainly through gradient clipping (`max_grad_norm` 1.0): AdamW largely cancels a constant gradient
+scale, and steps whose gradient norm is far above 1 are clipped to norm 1 either way, but steps
+with a true norm between 0.25 and 1 were clipped in v1 and would not be in a correct run. The
+effect on scores is expected to be small but is not measured until the runs are repeated.
+
+**Fix** (`src/train_transformer.py`, `load_model_for_training`): `model.accepts_loss_kwargs =
+False`, so the Trainer divides by `gradient_accumulation_steps` and the loss is the mean over
+the effective batch. The smoke test now checks this on 8 fixed pairs with dropout off: the
+loss with GA = 4 must equal the loss with GA = 1 within 1e-4 (after the fix: 0.110881 vs
+0.110882; with the fix undone the check fails at ratio 4.00).

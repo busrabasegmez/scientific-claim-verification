@@ -276,6 +276,63 @@ def epoch_log(log_history, best_checkpoint):
     return log
 
 
+def load_model_for_training(hf_model, **config_overrides):
+    """
+    Load the NLI model for fine-tuning (pretrained 3-way head kept, no new layer).
+    config_overrides are passed to the model config, e.g. hidden_dropout_prob=0.0.
+    """
+    # dtype=float32 is required: this checkpoint is stored in float16 and transformers v5
+    # loads the stored dtype by default. AdamW on float16 weights turns every weight into
+    # NaN after the first step (its eps=1e-8 rounds to 0 in float16).
+    model = AutoModelForSequenceClassification.from_pretrained(
+        hf_model, dtype=torch.float32, **config_overrides)
+    assert model.dtype == torch.float32, model.dtype
+
+    # Gradient-accumulation fix (transformers 5.24 + DeBERTa). DeBERTa's forward() accepts
+    # **kwargs, so the Trainer assumes the model itself averages the loss over the whole
+    # accumulation window (via num_items_in_batch) and does NOT divide by
+    # gradient_accumulation_steps. DeBERTa ignores that argument and returns the mean over
+    # its own micro-batch only, so the loss (and the gradient) were SUMMED over the 4
+    # micro-batches: 4x too large. With this flag False the Trainer divides by
+    # gradient_accumulation_steps itself, so the loss is the mean over the 16 pairs.
+    model.accepts_loss_kwargs = False
+    return model
+
+
+def check_ga_loss_scaling(config, tokenizer, df, label_ids, tmp_dir, tol=1e-4):
+    """
+    Smoke-test check: on one fixed batch of 8 pairs with dropout off, the logged training
+    loss of one optimizer step must be the same with gradient_accumulation_steps=4
+    (4 x 2 pairs) as with 1 (1 x 8 pairs). Runs on CPU; stops with an error if not.
+    """
+    short = {**config, "tokenizer": {**config["tokenizer"], "max_length": 128}}   # faster
+    items = encode(tokenizer, df.head(8), short, label_ids)
+    losses = {}
+    for ga in [1, 4]:
+        model = load_model_for_training(config["hf_model"], hidden_dropout_prob=0.0,
+                                        attention_probs_dropout_prob=0.0, pooler_dropout=0.0)
+        check_args = TrainingArguments(
+            output_dir=os.path.join(tmp_dir, f"ga_check_{ga}"),
+            per_device_train_batch_size=8 // ga, gradient_accumulation_steps=ga,
+            max_steps=1, logging_steps=1, save_strategy="no", report_to="none",
+            use_cpu=True, disable_tqdm=True,
+        )
+        trainer = Trainer(model=model, args=check_args, train_dataset=items,
+                          data_collator=DataCollatorWithPadding(tokenizer))
+        trainer.train()   # the logged loss is computed before the weight update
+        losses[ga] = [h["loss"] for h in trainer.state.log_history if "loss" in h][0]
+    diff = abs(losses[4] - losses[1])
+    print(f"GA check (8 pairs, dropout off): loss with GA=1 {losses[1]:.6f}, "
+          f"with GA=4 {losses[4]:.6f}, |diff| {diff:.2e} (ratio {losses[4] / losses[1]:.2f})")
+    if diff > tol:
+        raise SystemExit(
+            f"GA CHECK FAILED: the training loss with gradient_accumulation_steps=4 "
+            f"({losses[4]:.4f}) differs from the loss with 1 ({losses[1]:.4f}) by more than "
+            f"{tol}. The Trainer is not averaging the loss over accumulation steps; "
+            "see load_model_for_training().")
+    print("GA check passed")
+
+
 def run_fine_tune(config, args):
     if args.seed is None:
         raise SystemExit("--seed is required for --mode fine_tune")
@@ -305,16 +362,14 @@ def run_fine_tune(config, args):
     # Same seed -> same shuffling order and dropout masks.
     set_seed(args.seed)
     tokenizer = AutoTokenizer.from_pretrained(config["hf_model"])
-    # Keep the pretrained 3-way NLI head; no new layer is added.
-    # dtype=float32 is required: this checkpoint is stored in float16 and transformers v5
-    # loads the stored dtype by default. AdamW on float16 weights turns every weight into
-    # NaN after the first step (its eps=1e-8 rounds to 0 in float16).
-    model = AutoModelForSequenceClassification.from_pretrained(config["hf_model"],
-                                                               dtype=torch.float32)
-    assert model.dtype == torch.float32, model.dtype
+    model = load_model_for_training(config["hf_model"])   # float32 + GA fix, see there
     mapping = build_label_mapping(model, config["label_map"])
     label_ids = {label: mapping.index(label) for label in LABELS}   # our label -> model id
     print(f"our label -> model id: {label_ids}   input: {config['input']}")
+
+    if args.smoke_test:
+        check_ga_loss_scaling(config, tokenizer, splits["train"], label_ids, tmp)
+        set_seed(args.seed)   # the check used random numbers; reset before the real run
 
     train_items = encode(tokenizer, splits["train"], config, label_ids)
     val_items = encode(tokenizer, splits["val"], config, label_ids)
